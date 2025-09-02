@@ -3,82 +3,37 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>اسألني - الموقع التعليمي</title>
+  <title>اسألني</title>
   <style>
-    body {
-      font-family: 'Arial', sans-serif;
-      background: #f4f4f9;
-      text-align: center;
-      padding: 20px;
-      direction: rtl;
-    }
-    h1 {
-      color: #333;
-    }
-    #question {
-      width: 80%;
-      padding: 10px;
-      margin: 10px 0;
-      border-radius: 8px;
-      border: 1px solid #ccc;
-      font-size: 16px;
-    }
-    #askBtn {
-      padding: 10px 20px;
-      font-size: 16px;
-      border: none;
-      border-radius: 8px;
-      background: #007BFF;
-      color: white;
-      cursor: pointer;
-    }
-    #askBtn:hover {
-      background: #0056b3;
-    }
-    #answer {
-      margin-top: 20px;
-      padding: 15px;
-      background: white;
-      border-radius: 10px;
-      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-      text-align: right;
-      white-space: pre-wrap;
-    }
+    body { font-family: Arial, sans-serif; background: #f7f7f7; text-align: center; padding: 40px; }
+    h1 { color: #333; }
+    input, button { padding: 10px; margin: 5px; font-size: 16px; }
+    #answerBox { margin-top: 20px; background: white; padding: 15px; border-radius: 8px; box-shadow: 0 0 5px #ccc; text-align: right; }
   </style>
 </head>
 <body>
-  <h1>📘 اسألني</h1>
-  <p>اكتب أي سؤال من المنهج وسيظهر الجواب مباشرة</p>
-  <input type="text" id="question" placeholder="اكتب سؤالك هنا...">
-  <br>
-  <button id="askBtn">ابحث</button>
-  <div id="answer">⚡ الجواب سيظهر هنا...</div>
+  <h1>📘 اسألني - المساعد الدراسي</h1>
+  <input type="text" id="question" placeholder="اكتب سؤالك هنا..." size="40">
+  <button onclick="askAI()">ابحث</button>
+  <div id="answerBox">الجواب سيظهر هنا...</div>
 
   <script>
-    const API_KEY = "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";
-
-    document.getElementById("askBtn").addEventListener("click", async () => {
-      const question = document.getElementById("question").value.trim();
-      const answerBox = document.getElementById("answer");
-
-      if (!question) {
-        answerBox.textContent = "❗ اكتب سؤالك أولاً";
-        return;
-      }
-
-      answerBox.textContent = "⏳ جاري البحث عن الجواب...";
+    async function askAI() {
+      const question = document.getElementById("question").value;
+      const answerBox = document.getElementById("answerBox");
+      answerBox.innerText = "⏳ جاري البحث...";
 
       try {
         const response = await fetch("https://api.openai.com/v1/chat/completions", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            "Authorization": `Bearer ${API_KEY}`
+            "Authorization": "Bearer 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"
           },
           body: JSON.stringify({
-            model: "gpt-3.5-turbo",
+            model: "gpt-4o-mini",
             messages: [
-              { role: "system", content: "أنت مساعد ذكي يجيب الطلاب بإجابات دقيقة ومباشرة من المناهج الدراسية باللغة العربية." },
+              { role: "system", content: "أنت مساعد ذكي للطلاب في فلسطين. جاوب بطريقة مبسطة وواضحة بالعربية، وبما يتماشى مع المناهج الدراسية." },
               { role: "user", content: question }
             ],
             max_tokens: 400
@@ -86,16 +41,11 @@
         });
 
         const data = await response.json();
-        if (data.choices && data.choices.length > 0) {
-          answerBox.textContent = data.choices[0].message.content;
-        } else {
-          answerBox.textContent = "❌ لم أستطع العثور على جواب.";
-        }
+        answerBox.innerText = data.choices[0].message.content;
       } catch (error) {
-        answerBox.textContent = "⚠️ خطأ في الاتصال بالخادم.";
-        console.error(error);
+        answerBox.innerText = "⚠️ حدث خطأ في الاتصال. جرب مرة أخرى.";
       }
-    });
+    }
   </script>
 </body>
 </html>
